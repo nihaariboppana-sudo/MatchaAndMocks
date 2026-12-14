@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style>.hidden{display:none!important}#questionMedia{padding:10px;max-height:57vh;overflow:auto;background:white}#questionMedia summary,#paperReview summary{cursor:pointer;padding:8px;font-weight:bold}#questionMedia canvas,#paperReview canvas{width:100%;display:block}#questionMedia details{border-bottom:1px solid #ddd;margin-bottom:10px}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MatchaAndMocks — by Nihaari</title>
@@ -53,7 +54,7 @@
     ::-webkit-scrollbar-thumb { background: #D8CBB8; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #B8A690; }
   </style>
-</head>
+<script>window.paperData={}</script></head>
 <body class="bg-[#FBF8F3] text-[#3B2820] min-h-screen flex flex-col">
 
   <!-- ==================== -2. AESTHETIC ANIMATED INTRO ==================== -->
@@ -188,7 +189,7 @@
             <span class="inline-block px-2.5 py-1 rounded-full bg-[#FDF0F3] text-[#B94B63] text-[11px] font-bold uppercase tracking-wide">120-Min Proctored Mock</span>
             <h3 class="font-serif-display text-2xl font-bold text-[#3B2820]">Mock Test</h3>
             <p class="text-sm text-[#6E584E] leading-relaxed">
-              Timed 40-min/section mock calibrated to 2023–2025 CAT papers with exact rank &amp; 9/9/9 GEF IIM call cutoffs.
+              Choose from 24 CAT slots, track your estimated rank and review your mistakes by slot.
             </p>
           </div>
           <div class="pt-5">
@@ -294,7 +295,15 @@
     </section>
 
     <!-- ==================== 2. MOCK TEST: PRE-TEST BRIEFING ==================== -->
-    <section id="view-mock-brief" class="hidden max-w-4xl mx-auto space-y-5">
+    <style>
+#shelf,#paperReview{max-width:1000px;margin:12px auto;background:#fffdf9;border:1px solid #e6dacb;padding:clamp(14px,3vw,30px);border-radius:24px;color:#3b2820;font-size:14px}
+#shelf h2{font: bold 30px Georgia;margin:8px 0}#shelf p,#paperReview p{margin:12px 0;color:#705c50}#shelf article{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 0;border-top:1px solid #ede3d8}
+#shelf button,#shelf select,#paperReview a{display:inline-block;border-radius:16px;background:#e8efdf;color:#3b522f;font-weight:bold;padding:9px 14px;margin:5px}#shelf button:hover{background:#405736;color:white}
+#shelf textarea{display:block;width:100%;height:180px;padding:14px;border:1px solid #ccbca9;border-radius:14px;margin:12px 0}
+#shelf iframe,#paperReview iframe,#examPdf{width:100%;height:57vh;border:1px solid #dccdbb;border-radius:14px;margin-top:12px}
+#paperReview details{background:#f8f3ec;margin:8px 0;border-radius:12px;padding:12px;cursor:pointer}
+</style><section class="hidden" id="shelf"></section>
+<section id="view-mock-brief" class="hidden max-w-4xl mx-auto space-y-5">
       <div class="bg-white rounded-2xl border border-[#EAE2D6] p-6 sm:p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -347,7 +356,7 @@
             <span>Enter Fullscreen &amp; Start Mock Test</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-          <span class="text-xs text-[#6E584E]">Pro-rated to that year's full marks (204 / 198) for exact percentile &amp; rank</span>
+          <span class="text-xs text-[#6E584E]">Pro-rated to that year's full marks (204 / 198) for estimated percentile &amp; rank</span>
         </div>
       </div>
     </section>
@@ -379,7 +388,7 @@
             <span id="q-progress-text" class="text-xs font-medium text-[#6E584E]">1 of 12</span>
           </div>
 
-          <div id="q-body-container" class="p-5 grid grid-cols-1 gap-5 min-h-[380px]">
+          <div id="questionMedia" hidden></div><div id="q-body-container" class="p-5 grid grid-cols-1 gap-5 min-h-[380px]">
             <div id="passage-pane" class="hidden bg-[#FBF8F3] border border-[#EAE2D6] rounded-xl p-4 max-h-[440px] overflow-y-auto text-sm text-[#3B2820] leading-relaxed space-y-3"></div>
             <div class="flex flex-col justify-between space-y-5">
               <div>
@@ -512,7 +521,7 @@
 
       <div class="bg-white rounded-2xl border border-[#EAE2D6] p-6">
         <h3 class="font-serif-display text-xl font-bold text-[#3B2820] mb-4">Question-by-Question Review &amp; Time Spent</h3>
-        <div id="review-list" class="space-y-3"></div>
+        <section id="paperReview" hidden></section><div id="review-list" class="space-y-3"></div>
       </div>
     </section>
 
@@ -792,7 +801,7 @@
     ];
 
     function interpolatePercentile(score, curve) {
-      if (score <= 0) return Math.max(0, +(10 + score).toFixed(1));
+      if (score <= 0) return 0;
       for (let i = 0; i < curve.length - 1; i++) {
         const [s1, p1] = curve[i], [s2, p2] = curve[i + 1];
         if (score >= s1 && score <= s2) {
@@ -812,7 +821,7 @@
       dilr2: `Two candidates, Ananya and Rohan, are contesting a university student council election. Each candidate runs a campaign that has two attributes:\n• Intensity Level: Staid (Level 1) or Vigorous (Level 2).\n• Campaign Style: Issue-Focused or Attack-Oriented.\n\nBaseline Rule (when BOTH run Issue-Focused campaigns):\n• Total voter turnout (%) = 20 × (Ananya's Level + Rohan's Level). (For example, if both run Level 2 campaigns, turnout = 20 × 4 = 80%.)\n• Among the votes cast, each candidate receives a share proportional to their campaign level. (For example, if Ananya is Level 1 and Rohan is Level 2, Ananya gets 1/3 of cast votes and Rohan gets 2/3.)\n\nModifications when Attack-Oriented campaigns are used:\n• If Ananya runs Attack-Oriented and Rohan runs Issue-Focused: 10% of the students who would have voted for Ananya (under baseline) switch to Rohan, and another 10% of Ananya's baseline voters abstain.\n• If Rohan runs Attack-Oriented and Ananya runs Issue-Focused: 20% of Rohan's baseline voters switch to Ananya, and another 5% of Rohan's baseline voters abstain.\n• If BOTH run Attack-Oriented campaigns: 10% of each candidate's baseline voters abstain (no switching occurs).`
     };
 
-    const SECTIONS = [
+    let SECTIONS = [
       {
         id: "VARC", questions: [
           { id: 1, type: "TITA", topic: "Odd One Out", passageKey: null, prompt: "Five jumbled sentences (1 to 5) are given below. Four form a coherent paragraph. Enter the ODD sentence number (1–5).\n\n1. Philosophical ethics often debates whether non-human creatures possess intrinsic moral standing.\n2. In 1975, Peter Singer's landmark book 'Animal Liberation' brought animal welfare into mainstream moral philosophy.\n3. Singer argued from a utilitarian standpoint that the capacity to suffer gives animals interests worthy of equal consideration.\n4. Unlike indirect-duty views that protect animals only to cultivate human kindness, his theory grounded moral duties directly in animal well-being.\n5. Consequently, ignoring animal suffering solely on the basis of species membership was framed as an indefensible bias.", answer: "1", explanation: "Sentences 2-3-4-5 focus specifically on Peter Singer's 1975 book and utilitarian argument; 1 is a generic opener." },
@@ -960,7 +969,7 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ history: state.history, errorCards: state.errorCards }));
-      } catch (e) {}
+      } catch (e) {alert("Browser storage full. This attempt may not persist.");}
     }
 
     const $ = (id) => document.getElementById(id);
@@ -1043,12 +1052,12 @@
     // =========================================================================
     // 5. NAVIGATION & HUB
     // =========================================================================
-    function navigate(target) {
+    function navigate(target) { if(!state.inExam)serial++;
       if (state.inExam) {
         showToast("Finish or submit your active mock test before leaving.");
         return;
       }
-      state.view = target;
+      state.view = target; $('shelf').classList.add('hidden');
       ["view-home", "view-mock-brief", "view-exam", "view-results", "view-analysis", "view-flashcards", "view-resources"].forEach(v => $(v).classList.add("hidden"));
       document.querySelectorAll(".nav-link").forEach(btn => {
         const active = btn.dataset.nav === target;
@@ -1058,7 +1067,7 @@
       });
 
       if (target === "home") { renderHome(); $("view-home").classList.remove("hidden"); }
-      else if (target === "mock") { updateBriefCard(); $("view-mock-brief").classList.remove("hidden"); }
+      else if (target === "mock") { libraryView(); }
       else if (target === "analysis") { renderAnalysis(); $("view-analysis").classList.remove("hidden"); }
       else if (target === "flashcards") { renderFlashcards(); $("view-flashcards").classList.remove("hidden"); }
       else if (target === "resources") { renderResources(); $("view-resources").classList.remove("hidden"); }
@@ -1162,7 +1171,7 @@
       state.inExam = true;
       state.currentSec = 0;
       state.currentQIdx = 0;
-      state.secRemainingSec = [40 * 60, 40 * 60, 40 * 60];
+      state.secRemainingSec = Array(3).fill(PAPERS[state.paperKey].y<2020?3600:2400);
       state.responses = {};
       state.visited = {};
       state.marked = {};
@@ -1192,15 +1201,14 @@
 
     function startTimer() {
       clearInterval(state.timerHandle);
+      const section=state.currentSec,deadline=Date.now()+state.secRemainingSec[section]*1000;
       updateTimerDisplay();
-      state.timerHandle = setInterval(() => {
-        if (state.secRemainingSec[state.currentSec] > 0) {
-          state.secRemainingSec[state.currentSec]--;
-          updateTimerDisplay();
-        } else {
-          submitCurrentSection(true);
-        }
-      }, 1000);
+      state.timerHandle=setInterval(()=>{
+        if(!state.inExam||state.currentSec!==section)return;
+        const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+        state.secRemainingSec[section]=left;updateTimerDisplay();
+        if(!left)submitCurrentSection(true);
+      },250);
     }
 
     function updateTimerDisplay() {
@@ -1225,7 +1233,7 @@
     function renderQuestion() {
       const sec = SECTIONS[state.currentSec];
       const q = sec.questions[state.currentQIdx];
-      state.visited[q.id] = true;
+      state.visited[q.id] = true;showItem(q);
 
       [0, 1, 2].forEach(i => {
         const el = $(`exam-sec-${i}`);
@@ -1242,7 +1250,7 @@
       $("q-progress-text").textContent = `${state.currentQIdx + 1} of ${sec.questions.length} in ${sec.id}`;
       $("palette-sec-name").textContent = sec.id;
 
-      const bodyCont = $("q-body-container");
+      const bodyCont = $("q-body-container");if(activePaper)$('q-number-badge').textContent='Q'+q.num+' · '+sec.id+' '+(state.currentQIdx+1);
       const pPane = $("passage-pane");
       if (q.passageKey && PASSAGES[q.passageKey]) {
         pPane.classList.remove("hidden");
@@ -1250,7 +1258,7 @@
         bodyCont.className = "p-5 grid grid-cols-1 md:grid-cols-2 gap-5 min-h-[400px]";
       } else {
         pPane.classList.add("hidden");
-        bodyCont.className = "p-5 grid grid-cols-1 gap-5 min-h-[380px]";
+        bodyCont.className = activePaper?"p-3 grid grid-cols-1 gap-2":"p-5 grid grid-cols-1 gap-5 min-h-[380px]";
       }
 
       $("q-prompt").textContent = q.prompt;
@@ -1277,7 +1285,7 @@
 
     $("tita-input").addEventListener("input", e => {
       const q = SECTIONS[state.currentSec].questions[state.currentQIdx];
-      const v = e.target.value.trim();
+      const v = e.target.value.trim().replace(/[^0-9.\-]/g,'');e.target.value=v;
       if (v) state.responses[q.id] = v; else delete state.responses[q.id];
       renderPalette();
     });
@@ -1339,13 +1347,13 @@
       const sec = SECTIONS[state.currentSec];
       const isLast = state.currentSec === 2;
       openModal(isLast ? "Finish & Submit Exam?" : `Submit ${sec.id} Section?`,
-        isLast ? "Submit your final section to view your percentile, rank, and IIM evaluation." : "Once submitted, you will move to the next 40-minute section and cannot return.",
+        isLast ? "Submit your final section to view your percentile, rank, and IIM evaluation." : "Once submitted, you will move to the next section and cannot return.",
         () => submitCurrentSection(false));
     });
 
     function submitCurrentSection(auto) {
       recordCurrentQTime();
-      if (auto) showToast(`${SECTIONS[state.currentSec].id} 40-minute timer ended!`);
+      if (auto) showToast(`${SECTIONS[state.currentSec].id} timer ended!`);
       if (state.currentSec < 2) {
         state.currentSec++;
         state.currentQIdx = 0;
@@ -1386,7 +1394,7 @@
             if (t >= 120) weakTopics[q.topic] = (weakTopics[q.topic] || 0) + 1;
           } else {
             totalAttempted++;
-            if (String(resp).trim() === String(q.answer).trim()) {
+            if (isCorrect(q,resp)) {
               correct++; raw += 3;
             } else {
               wrong++; if (q.type === "MCQ") raw -= 1;
@@ -1445,16 +1453,18 @@
         timeWasters: SECTIONS.flatMap(s => s.questions).filter(q => {
           const t = state.qTimeSec[q.id] || 0;
           const resp = state.responses[q.id];
-          const right = resp !== undefined && resp !== "" && String(resp).trim() === String(q.answer).trim();
+          const right = resp !== undefined && resp !== "" && isCorrect(q,resp);
           return t >= 120 && !right;
         }).map(q => ({ id: q.id, topic: q.topic, sec: tSec(q.id), time: state.qTimeSec[q.id] }))
       };
+      if(activePaper)attempt.review=SECTIONS.flatMap(s=>s.questions.map(q=>({...q,secId:s.id,resp:state.responses[q.id],seconds:state.qTimeSec[q.id]||0})));
       state.history.push(attempt);
       saveData();
       renderAttemptScorecard(attempt, true);
     }
 
     function renderAttemptScorecard(attempt, hasLiveResponses) {
+ $('shelf').classList.add('hidden');$('paperReview').dataset.current=attempt.paperKey;paperReview(attempt);
       const p = PAPERS[attempt.paperKey || "2024"] || PAPERS["2024"];
       const secResults = attempt.secResults;
       const overallPct = attempt.overallPct;
@@ -1482,7 +1492,7 @@
 
       const ctx = $("benchmark-chart").getContext("2d");
       if (state.charts.bench) state.charts.bench.destroy();
-      state.charts.bench = new Chart(ctx, {
+      if(window.Chart)state.charts.bench = new Chart(ctx, {
         type: "bar",
         data: {
           labels: ["VARC", "DILR", "QA"],
@@ -1507,16 +1517,16 @@
         return `<div class="rounded-xl border ${ok ? "border-[#7A9A65] bg-[#EEF3EA]/50" : "border-[#EAE2D6]"} p-4 space-y-2"><div class="flex items-start justify-between gap-2"><div class="font-bold text-sm text-[#3B2820]">${item.name}</div>${badge}</div><div class="text-xs text-[#6E584E]">${item.sub}</div><div class="pt-2 border-t border-[#F5EFE6] text-xs text-[#6E584E] flex justify-between"><span>Overall: <strong>${item.overall}%+</strong></span><span>Sec: <strong>${item.sec}%+</strong></span></div></div>`;
       }).join("");
 
-      if (hasLiveResponses) {
-        const allQs = SECTIONS.flatMap(s => s.questions.map(q => ({ ...q, secId: s.id })));
+      if (hasLiveResponses || attempt.review) {
+        const allQs = attempt.review || SECTIONS.flatMap(s => s.questions.map(q => ({ ...q, secId: s.id })));
         $("review-list").innerHTML = allQs.map(q => {
-          const resp = state.responses[q.id];
+          const resp = attempt.review?q.resp:state.responses[q.id];
           const unatt = resp === undefined || resp === "";
-          const right = !unatt && String(resp).trim() === String(q.answer).trim();
-          const t = state.qTimeSec[q.id] || 0;
+          const right = !unatt && isCorrect(q,resp);
+          const t = attempt.review?q.seconds:state.qTimeSec[q.id] || 0;
           const ansLabel = q.type === "MCQ" ? q.options[Number(q.answer)] : q.answer;
           const userLabel = unatt ? "—" : (q.type === "MCQ" ? q.options[Number(resp)] : resp);
-          return `<div class="rounded-xl border border-[#EAE2D6] p-4 space-y-1.5"><div class="flex items-center justify-between text-xs"><span class="font-bold text-[#7A9A65]">${q.secId} Q${q.id} • ${q.topic}</span><span class="text-[#6E584E]">Time: ${t}s • ${right ? "✅ +3" : unatt ? "⚪ 0" : "❌ " + (q.type === "MCQ" ? "-1" : "0")}</span></div><p class="text-sm font-medium text-[#3B2820]">${q.prompt.split("\n")[0]}</p><div class="text-xs text-[#6E584E]">Yours: <strong>${userLabel}</strong> • Correct: <strong class="text-[#557142]">${ansLabel}</strong></div><p class="text-xs text-[#6E584E]">${q.explanation}</p></div>`;
+          return `<div class="rounded-xl border border-[#EAE2D6] p-4 space-y-1.5"><div class="flex items-center justify-between text-xs"><span class="font-bold text-[#7A9A65]">${q.secId} Q${q.num||q.id} • ${q.topic}</span><span class="text-[#6E584E]">Time: ${t}s • ${right ? "✅ +3" : unatt ? "⚪ 0" : "❌ " + (q.type === "MCQ" ? "-1" : "0")}</span></div><p class="text-sm font-medium text-[#3B2820]">${q.prompt.split("\n")[0]}</p><div class="text-xs text-[#6E584E]">Yours: <strong>${userLabel}</strong> • Correct: <strong class="text-[#557142]">${ansLabel}</strong></div><p class="text-xs text-[#6E584E]">${q.explanation}</p>${attempt.review?`<details ontoggle="if(this.open&&!this.lastElementChild.childNodes.length)revisit(\'${attempt.paperKey}\',${q.num},this.lastElementChild)"><summary>View question</summary><div></div></details>`:""}</div>`;
         }).join("");
       } else {
         $("review-list").innerHTML = `<div class="rounded-xl border border-[#EAE2D6] bg-[#FBF8F3] p-4 text-sm text-[#6E584E]">Imported from your Diagnostic #1 scorecard (<strong>14R / 8W</strong>: VARC 10R/2W, DILR 1R/5W, QA 3R/1W). Open the <strong>Flashcard Error Log</strong> to review the 8 matched revision cards (2 VARC, 5 DILR, 1 QA), or take your next mock to log per-question timing.</div>`;
@@ -1526,7 +1536,7 @@
       $("view-results").classList.remove("hidden");
     }
 
-    function tSec(qId) {
+    function tSec(qId) { if(activePaper)return SECTIONS.find(s=>s.questions.some(q=>q.id===qId))?.id;
       if (qId <= 12) return "VARC";
       if (qId <= 22) return "DILR";
       return "QA";
@@ -1543,7 +1553,7 @@
 
       const ctx = $("trend-chart").getContext("2d");
       if (state.charts.trend) state.charts.trend.destroy();
-      state.charts.trend = new Chart(ctx, {
+      if(window.Chart)state.charts.trend = new Chart(ctx, {
         type: "line",
         data: {
           labels: state.history.map((h, i) => `#${i + 1} (${h.paper})`),
@@ -1625,6 +1635,8 @@
       $("fc-card-meta").textContent = `${card.secId} • ${card.topic}${card.mastered ? " • MASTERED" : ""}`;
       $("fc-card-counter").textContent = `Card ${state.fcIndex + 1} of ${cards.length}`;
       $("fc-question").textContent = card.prompt;
+const parts=String(card.id).split('-'),no=+parts.pop(),key=parts.join('-');
+if(bundled[key]){let el=document.createElement('div');el.style='max-height:40vh;overflow:auto';$("fc-question").append(el);revisit(key,no,el)}
       $("fc-your-ans").textContent = card.userAns;
       $("fc-correct-ans").textContent = card.correctAns;
       $("fc-explanation").textContent = card.explanation;
@@ -1678,6 +1690,149 @@
     }
 
     if (window.lucide) lucide.createIcons();
-  </script>
+const directPapers={"2025-1":{"url":"https://cdn-images.prepp.in/public/image/CAT_2025_Question_Paper_PDF_Nov_30_2025_Slot_1__515756f224ebd261cae761954d6508c6.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2025_Answer_Key_PDF_Nov_30_2025_Slot_1__2779aa9255f853be116f69e6df946744.pdf","ans":["D","C","B","1","4","A","C","D","B","D","C","A","D","C","3421","3142","B","B","B","D","B","A","D","A","B","50","80","40","60","4","0","5","4","A","4","D","D","A","7","D","D","6","B","C","D","C","D","D","A","A","C","16","C","900","A","C","D","3","B","6","15","A","D","55","D","175","60","D"],"tags":["Para completion","Reading comprehension","Reading comprehension","Odd sentence","Odd sentence","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para completion","Para jumbles","Para jumbles","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Ratio and averages","Geometry","Geometry","Percentages and profit","Speed and distance","Number systems","Number systems","Quantitative aptitude","Percentages and profit","Algebra","Time and work","Number systems","Geometry","Number systems","Quantitative aptitude","Quantitative aptitude","Algebra","Percentages and profit","Quantitative aptitude","Percentages and profit","Geometry","Algebra"]},"2025-2":{"url":"https://cdn-images.prepp.in/public/image/CAT_2025_Question_Paper_PDF_Nov_30_2025_Slot_2__6682357cb0ab2199f69f1e62d0b9988b.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2025_Answer_Key_PDF_Nov_30_2025_Slot_2__c9e417d2d73ce8ad004b07c48d6fbd08.pdf","ans":["D","C","D","B","3","2413","A","3","D","B","C","A","D","C","D","1423","D","B","D","A","B","A","B","B","D","B","D","B","4","60","40","84","C","45","35","50","C","9","4","C","D","3","6","A","B","D","C","B","D","A","B","340","A","C","A","80","D","2","49","B","12","D","D","8","D","25","A","17"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Odd sentence","Para jumbles","Para completion","Odd sentence","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para completion","Reading comprehension","Reading comprehension","Para jumbles","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Algebra","Geometry","Algebra","Algebra","Percentages and profit","Time and work","Quantitative aptitude","Algebra","Percentages and profit","Quantitative aptitude","Percentages and profit","Ratio and averages","Time and work","Algebra","Quantitative aptitude","Algebra","Number systems","Quantitative aptitude","Percentages and profit","Algebra","Ratio and averages","Number systems"]},"2025-3":{"url":"https://cdn-images.prepp.in/public/image/CAT_2025_Question_Paper_PDF_Nov_30_2025_Slot_3__371d7bd856fb7d6f1ba0ae9569b9efbb.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2025_Answer_Key_PDF_Nov_30_2025_Slot_3__7079bb6970b8ee3bc19b7b6705546d6f.pdf","ans":["A","1","C","B","C","B","C","B","D","D","D","A","A","C","2143","A","4312","3","A","A","D","D","A","A","50","525","350","A","41000","13000","1500","B","A","C","2","6","C","48","200","1008","A","B","A","B","A","D","B","D","A","A","D","A","A","A","D","444","D","126","16","65","205","272","C","C","B","112","700","C"],"tags":["Reading comprehension","Odd sentence","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Reading comprehension","Para jumbles","Odd sentence","Para completion","Para completion","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Algebra","Algebra","Number systems","Time and work","Percentages and profit","Percentages and profit","Algebra","Quantitative aptitude","Speed and distance","Speed and distance","Geometry","Geometry","Algebra","Quantitative aptitude","Quantitative aptitude","Quantitative aptitude","Time and work","Geometry","Algebra","Algebra","Algebra","Algebra"]},"2022-2":{"url":"https://cdn-images.prepp.in/public/image/cat-2022-question-paper-pdf-nov-27-2022-slot-2-1792579712.pdf","source":"https://cdn-images.prepp.in/public/image/cat-2022-answer-key-pdf-nov-27-2022-slot-2-1792579712.pdf","ans":["C","B","A","D","D","C","C","B","A","A","A","B","B","B","A","D","2143","3142","2431","D","C","D","B","A","40","C","A","A","50","35","38","D","C","B","B","C","A","B","B","84","40","B","B","A","C","4","D","6","B","24","10","C","B","A","C","B","A","B","D","20","B","14","C","12","47","B"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Para jumbles","Para completion","Para completion","Reading comprehension","Reading comprehension","Reading comprehension","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Algebra","Algebra","Ratio and averages","Time and work","Ratio and averages","Algebra","Geometry","Ratio and averages","Speed and distance","Geometry","Number systems","Algebra","Algebra","Percentages and profit","Geometry","Percentages and profit","Number systems","Ratio and averages","Quantitative aptitude","Number systems","Algebra","Ratio and averages"]},"2020-1":{"url":"https://cdn-images.prepp.in/public/image/CAT_2020_Question_Paper_PDF_Nov_29_2020_Slot_1__b885726d9e45bf1008d1c6e940033622.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2020_Answer_Key_PDF_Nov_29_2020_Slot_1__8736f9cd930fd52c7f3e21179576f9aa.pdf","ans":["D","B","A","C","D","B","A","D","C","D","D","A","C","B","B","C","A","D","3","A","3124","1432","C","A","3","1324","340","10","150","325","A","A","A","C","B","A","A","B","B","D","3","4","A","C","A","A","C","C","C","A","B","62","12","D","D","D","B","8","D","21","C","36","A","D","C","D","C","A","1","D","3.5","C","C","C","20000","B"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Odd sentence","Reading comprehension","Para jumbles","Para jumbles","Reading comprehension","Reading comprehension","Odd sentence","Para jumbles","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Time and work","Algebra","Percentages and profit","Algebra","Speed and distance","Speed and distance","Algebra","Algebra","Number systems","Number systems","Speed and distance","Algebra","Quantitative aptitude","Speed and distance","Geometry","Algebra","Algebra","Geometry","Algebra","Number systems","Geometry","Percentages and profit","Number systems","Ratio and averages","Percentages and profit","Number systems"]},"2020-2":{"url":"https://cdn-images.prepp.in/public/image/CAT_2020_Question_Paper_PDF_Nov_29_2020_Slot_2__de35c3b7bf57613d7d8b5a6a8239e2ff.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2020_Answer_Key_PDF_Nov_29_2020_Slot_2__0c4ba37df5378803c51c7ee053a5ca09.pdf","ans":["A","B","D","C","A","D","D","B","C","C","D","B","A","D","D","D","D","A","2413","4","2143","1342","C","D","2","B","2","9","6","6","B","A","B","B","A","D","9","11","D","A","A","A","B","D","B","D","C","A","A","C","800","17","C","90000","B","A","315","2704","C","C","A","10","D","C","C","A","B","D","D","C","D","A","4","B","23","A"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Odd sentence","Para jumbles","Para jumbles","Reading comprehension","Reading comprehension","Odd sentence","Reading comprehension","Arrangements","Arrangements","Arrangements","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Ratio and averages","Number systems","Number systems","Percentages and profit","Algebra","Percentages and profit","Number systems","Algebra","Number systems","Speed and distance","Algebra","Geometry","Geometry","Speed and distance","Algebra","Ratio and averages","Speed and distance","Speed and distance","Geometry","Algebra","Percentages and profit","Quantitative aptitude","Time and work","Quantitative aptitude","Number systems","Geometry"]},"2020-3":{"url":"https://cdn-images.prepp.in/public/image/CAT_2020_Question_Paper_PDF_Nov_29_2020_Slot_3__ced47aa5663797870423ef9f2370a201.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2020_Answer_Key_PDF_Nov_29_2020_Slot_3__f984970e3cbbb6218baec09ad5747f9b.pdf","ans":["D","A","D","D","D","A","B","A","D","C","B","A","A","C","A","D","D","C","3","A","3","3142","2431","A","C","4123","B","D","C","C","B","4","4","2","1","A","A","D","42","20","C","B","C","D","B","B","A","A","A","B","B","C","A","C","A","B","28","D","24","6","A","B","252","B","D","18","C","16000","3","A","D","C","C","40","C","D"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Odd sentence","Reading comprehension","Odd sentence","Para jumbles","Para jumbles","Reading comprehension","Reading comprehension","Para jumbles","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Arrangements","Arrangements","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Percentages and profit","Speed and distance","Geometry","Speed and distance","Percentages and profit","Algebra","Geometry","Algebra","Quantitative aptitude","Number systems","Percentages and profit","Speed and distance","Number systems","Ratio and averages","Algebra","Ratio and averages","Geometry","Percentages and profit","Quantitative aptitude","Algebra","Quantitative aptitude","Number systems","Number systems","Time and work","Number systems","Number systems"]},"2019-1":{"url":"https://cdn-images.prepp.in/public/image/CAT_2019_Question_Paper_PDF_Nov_24_2019_Slot_1__049a5e351ce3e75c283b5b2a34d74b57.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2019_Answer_Key_PDF_Nov_24_2019_Slot_1__f968ef982788d9494786295562d1320e.pdf","ans":["B","B","B","C","B","A","B","A","B","D","D","B","A","B","A","C","C","D","D","C","A","A","C","A","2","2341","3241","B","B","A","4123","3241","2","1","1","9","7","6","B","A","B","C","2","6","C","D","D","D","C","A","A","C","D","C","A","D","B","C","5","C","A","5","C","D","B","C","9","880","D","C","3","10","20","6144","A","5","9","A","B","B","A","D","13","A","D","D","A","C","B","2","D","D","C","A","D","B","A","3920","D","A"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Odd sentence","Para jumbles","Para jumbles","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Odd sentence","Odd sentence","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Arrangements","Arrangements","Arrangements","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Percentages and profit","Algebra","Quantitative aptitude","Percentages and profit","Number systems","Number systems","Percentages and profit","Algebra","Speed and distance","Algebra","Geometry","Geometry","Algebra","Algebra","Ratio and averages","Geometry","Time and work","Percentages and profit","Algebra","Algebra","Percentages and profit","Geometry","Geometry","Geometry","Ratio and averages","Quantitative aptitude","Time and work","Speed and distance","Percentages and profit","Percentages and profit","Speed and distance","Algebra","Quantitative aptitude","Algebra"]},"2019-2":{"url":"https://cdn-images.prepp.in/public/image/CAT_2019_Question_Paper_PDF_Nov_24_2019_Slot_2__4e370fd83c0bd81ac8211279581e9e16.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2019_Answer_Key_PDF_Nov_24_2019_Slot_2__382f8868e5a75a17dc61c96be3afb7cf.pdf","ans":["C","D","A","A","D","A","D","C","D","C","C","B","A","D","A","B","C","C","B","D","A","A","D","B","4132","3421","2143","D","1","C","2","2431","A","2","25","C","70","A","13","8","2","3","64","84","B","A","D","D","A","B","D","D","A","A","D","D","B","A","C","A","C","C","C","C","A","A","C","B","C","B","C","C","A","C","12","B","A","C","A","B","4","C","D","12","B","13","B","80","44","48","A","B","A","7","B","4851","150","C","20920","B"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Para jumbles","Reading comprehension","Odd sentence","Reading comprehension","Odd sentence","Para jumbles","Reading comprehension","Odd sentence","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Percentages and profit","Number systems","Geometry","Geometry","Quantitative aptitude","Algebra","Percentages and profit","Ratio and averages","Number systems","Number systems","Ratio and averages","Speed and distance","Geometry","Geometry","Number systems","Algebra","Quantitative aptitude","Time and work","Geometry","Algebra","Geometry","Percentages and profit","Number systems","Speed and distance","Algebra","Quantitative aptitude","Percentages and profit","Number systems","Percentages and profit","Algebra","Geometry","Time and work","Percentages and profit","Percentages and profit"]},"2018-1":{"url":"https://cdn-images.prepp.in/public/image/CAT_2018_Question_Paper_PDF_Nov_25_2018_Slot_1__0d215bfbec4be7b65a06c52d1070bef7.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2018_Answer_Key_PDF_Nov_25_2018_Slot_1__67317440c9a035fdd6c770c1e9bde572.pdf","ans":["C","A","C","B","A","B","D","C","C","B","D","A","B","A","B","D","B","D","D","A","D","C","D","C","C","2","1432","4","4213","1","1324","B","2413","A","4","4","C","C","A","D","13","14","D","B","A","A","A","D","D","B","A","B","D","D","7","6","D","B","A","4","3","B","C","A","C","D","C","D","10","C","B","D","A","B","B","D","C","B","5","C","A","A","A","32","12","121000","60","15","198","C","B","54","40","A","A","A","502","B","C","52"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Odd sentence","Para jumbles","Odd sentence","Para jumbles","Odd sentence","Para jumbles","Reading comprehension","Para jumbles","Reading comprehension","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Ratio and averages","Time and work","Time and work","Geometry","Geometry","Algebra","Percentages and profit","Ratio and averages","Time and work","Percentages and profit","Ratio and averages","Geometry","Number systems","Geometry","Geometry","Algebra","Percentages and profit","Algebra","Algebra","Percentages and profit","Ratio and averages","Speed and distance","Quantitative aptitude","Quantitative aptitude","Percentages and profit","Number systems","Algebra","Speed and distance","Geometry","Algebra","Number systems","Quantitative aptitude","Algebra","Algebra"]},"2018-2":{"url":"https://cdn-images.prepp.in/public/image/CAT_2018_Question_Paper_PDF_Nov_25_2018_Slot_2__28027eca4aff50480278f7e0b7b8f312.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2018_Answer_Key_PDF_Nov_25_2018_Slot_2__e1e8eb192a590981ee5940aa6d8b29db.pdf","ans":["C","C","A","B","D","D","C","C","B","D","C","D","C","D","B","B","A","C","D","D","B","D","B","B","4213","3241","2314","A","3","C","3","D","3","3241","1200","D","240","A","B","C","A","B","A","D","B","B","A","B","A","B","B","3","48","D","A","D","C","D","D","3","0","C","4","D","2","B","C","48","C","B","A","A","36","C","B","1098","A","B","4000","A","C","A","D","A","D","105","C","5","20","D","24","D","24","8","B","D","10","A","50","D"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Para jumbles","Reading comprehension","Odd sentence","Reading comprehension","Odd sentence","Reading comprehension","Odd sentence","Para jumbles","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Speed and distance","Time and work","Number systems","Time and work","Geometry","Quantitative aptitude","Number systems","Algebra","Quantitative aptitude","Algebra","Geometry","Geometry","Percentages and profit","Number systems","Geometry","Quantitative aptitude","Algebra","Ratio and averages","Ratio and averages","Percentages and profit","Percentages and profit","Speed and distance","Algebra","Quantitative aptitude","Number systems","Percentages and profit","Geometry","Number systems","Number systems","Geometry","Number systems","Time and work","Speed and distance","Percentages and profit"]},"2017-1":{"url":"https://cdn-images.prepp.in/public/image/CAT_2017_Question_Paper_PDF_Nov_26_2017_Slot_1__4a68140c8dd07ee9cc0ddab7c941b8c2.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2017_Answer_Key_PDF_Nov_26_2017_Slot_1__2bfdb1443584a6a5fd54003cb270272e.pdf","ans":["B","B","B","C","D","A","A","D","C","C","B","B","C","A","B","C","D","A","C","B","C","C","A","D","C","C","C","54132","15243","54123","32145","3","4","1","B","C","A","B","A","A","A","A","A","60","170","A","1","6","B","B","B","A","B","D","C","D","C","C","C","C","40","4","2","B","2","B","20","15","11","20","70000","D","B","A","D","A","B","D","D","A","C","B","B","B","6","24","D","D","C","B","B","11","24","2","160","A","A","A","A","B"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Para jumbles","Para jumbles","Odd sentence","Odd sentence","Odd sentence","Arrangements","Arrangements","Arrangements","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Percentages and profit","Percentages and profit","Algebra","Speed and distance","Percentages and profit","Percentages and profit","Speed and distance","Percentages and profit","Percentages and profit","Ratio and averages","Percentages and profit","Percentages and profit","Ratio and averages","Ratio and averages","Geometry","Geometry","Geometry","Geometry","Geometry","Geometry","Algebra","Algebra","Quantitative aptitude","Algebra","Number systems","Number systems","Number systems","Number systems","Geometry","Speed and distance","Ratio and averages","Counting","Quantitative aptitude","Number systems"]},"2017-2":{"url":"https://cdn-images.prepp.in/public/image/CAT_2017_Question_Paper_PDF_Nov_26_2017_Slot_2__6c85ab41c04d1d0c9798593af8b6ff09.pdf","source":"https://cdn-images.prepp.in/public/image/CAT_2017_Answer_Key_PDF_Nov_26_2017_Slot_2__fffa5cf013df63aa0494ff95b2e7497e.pdf","ans":["D","B","A","C","B","A","C","B","B","D","A","C","C","D","D","C","C","B","A","D","D","C","D","A","C","D","C","25341","53421","25431","43512","2","4","1","B","C","B","A","C","D","D","A","C","2","B","20","D","19","3","D","7","4","B","B","C","D","C","C","A","C","D","D","11","C","15","C","3","1900","B","C","B","C","B","A","A","C","C","B","A","C","B","C","D","90","200","16","D","D","B","C","A","3","51","3","6","50","1","D","C","A"],"tags":["Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Reading comprehension","Para jumbles","Para jumbles","Para jumbles","Para jumbles","Odd sentence","Odd sentence","Odd sentence","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Arrangements","Arrangements","Arrangements","Arrangements","Arrangements","Arrangements","Arrangements","Arrangements","Data interpretation and logic","Data interpretation and logic","Data interpretation and logic","Arrangements","Arrangements","Arrangements","Arrangements","Geometry","Speed and distance","Ratio and averages","Speed and distance","Percentages and profit","Ratio and averages","Percentages and profit","Time and work","Percentages and profit","Percentages and profit","Ratio and averages","Quantitative aptitude","Time and work","Ratio and averages","Geometry","Geometry","Geometry","Geometry","Geometry","Geometry","Number systems","Algebra","Algebra","Algebra","Quantitative aptitude","Algebra","Quantitative aptitude","Number systems","Counting","Number systems","Number systems","Algebra","Algebra","Quantitative aptitude"]},"2021-1":{"url":"https://download.oliveboard.in/pdf/CAT-2021-Question-Paper.pdf","ans":["B","B","B","A","A","D","C","D","B","D","B","A","A","B","A","A","D","4","4312","2143","2341","5","C","C","A","B","1","D","B","D","A","C","3","4","D","C","A","6","C","8","A","C","C","A","A","D","A","99","B","C","A","C","1000","A","200","32","47","120","B","35","B","A","D","70","C","D"],"format":"olive","n":0},"2021-2":{"url":"https://download.oliveboard.in/pdf/CAT-2021-Question-Paper.pdf","ans":["C","B","D","B","D","A","C","A","D","B","C","C","A","C","B","B","1","B","2143","2413","5","3214","A","B","D","A","12","A","B","D","7","11","D","B","C","D","D","D","5","B","6","A","A","B","1000","5","A","45","D","B","250","C","C","C","30","4195","C","10","7","B","D","C","A","B","C","B"],"format":"olive","n":1},"2021-3":{"url":"https://download.oliveboard.in/pdf/CAT-2021-Question-Paper.pdf","ans":["C","C","A","A","A","B","C","B","B","A","D","B","A","D","A","A","4312","3","2314","3214","4","D","A","D","3","1","3","C","C","A","D","A","B","D","B","C","D","D","D","C","A","1","2","A","A","3000","8","50","B","A","92","C","D","A","D","3500","A","B","D","C","34","12","C","6","A","D"],"format":"olive","n":2},"2024-1":{"url":"https://cdn-images.prepp.in/public/image/cat-2024-question-paper-and-answer-key-pdf-nov-24-2024-slot-1-1792579713.pdf","format":"marked"},"2024-2":{"url":"https://cdn-images.prepp.in/public/image/cat-2024-question-paper-and-answer-key-pdf-nov-24-2024-slot-2-1792579712.pdf","format":"marked"},"2024-3":{"url":"https://cdn-images.prepp.in/public/image/cat-2024-question-paper-and-answer-key-pdf-nov-24-2024-slot-3-1792579714.pdf","format":"marked"},"2023-1":{"url":"https://cdn-images.prepp.in/public/image/cat-2023-question-paper-and-answer-key-pdf-nov-26-2023-slot-1-1792579712.pdf","format":"marked"},"2023-2":{"url":"https://cdn-images.prepp.in/public/image/cat-2023-question-paper-and-answer-key-pdf-nov-26-2023-slot-2-1792579713.pdf","format":"marked"},"2023-3":{"url":"https://cdn-images.prepp.in/public/image/cat-2023-question-paper-and-answer-key-pdf-nov-26-2023-slot-3-1792579713.pdf","format":"marked"},"2022-1":{"url":"https://cdn-images.prepp.in/public/image/cat-2022-question-paper-and-answer-key-pdf-nov-27-2022-slot-1-1792579714.pdf","format":"marked"},"2022-3":{"url":"https://cdn-images.prepp.in/public/image/cat-2022-question-paper-and-answer-key-pdf-nov-27-2022-slot-3-1792579713.pdf","format":"marked"}};
+const practiceSections=SECTIONS, catalog=[], names=['VARC','DILR','QA'];
+let activePaper=null, filterYear='',filterMode='';
+for(let y=2025;y>=2017;y--)for(let n=1;n<=(y<2020?2:3);n++){
+ const key=y+'-'+n,count=y<2020?[34,32,34]:y===2020?[26,24,26]:y<2024?[24,20,22]:[24,22,22],secMax=count.map(v=>3*v),fullMarks=secMax.reduce((a,b)=>a+b);
+ const ref=PAPERS[y]||PAPERS['2023'];
+ const curves=Object.fromEntries(['OVERALL',...names].map((k,i)=>[k,ref.curves[k].map(([v,p])=>[v*(i?secMax[i-1]/ref.secMax[i-1]:fullMarks/ref.fullMarks),p])]));
+ PAPERS[key]={key,year:'CAT '+y+' · Slot '+n,y,count,secMax,fullMarks,curves,iim:PAPERS[y]?.iim||'IIM '+['Lucknow','Calcutta','Kozhikode','Indore','Ahmedabad','Bangalore'][y-2017],diff:PAPERS[y]?.diff||'Unrated',appeared:[199632,209405,209926,190144,191660,222184,288000,293000,258000][y-2017]};
+ catalog.push(PAPERS[key])
+}
+function parsePaper(p,raw){
+ const lines=raw.trim().split(/\r?\n/).filter(x=>x.trim());
+ const rows=lines.length===1&&!raw.includes('|')?raw.trim().split(/[\s,]+/):lines;
+ if(rows.length!==p.fullMarks/3)throw Error('Expected '+p.fullMarks/3+' answers. Found '+rows.length+'.');
+ let index=0;
+ return names.map((id,i)=>({id,questions:Array.from({length:p.count[i]},(_,j)=>{
+ let [a,t,ex,page,cue]=rows[index++].split('|').map(v=>v.trim());
+ if([t,ex,cue].some(v=>v&&/[<>]/.test(v))||t?.length>80||ex?.length>700||cue?.length>300)throw Error('Check text at Q'+index+' (no angle brackets).');
+ a=a.toUpperCase();let mc=/^[A-D]$/.test(a);
+ if(!mc&&!/^-?\d+(\.\d+)?$/.test(a))throw Error('Q'+index+' needs A–D or a numeric TITA answer.');
+ if(page&&!/^[1-9]\d{0,3}$/.test(page)) throw Error('Invalid PDF page for Q'+index);
+ return {id:p.key+'-'+index,num:index,topic:t||id,type:mc?'MCQ':'TITA',answer:mc?'ABCD'.indexOf(a):a,options:['A','B','C','D'],page:Number(page)||0,prompt:p.year+' · '+id+' '+(j+1)+' / Q'+index+(cue?' — '+cue:''),explanation:ex||'Revisit Q'+index+' in the paper and solve again.'}
+ })}))
+}
+directPapers['2023-2'].source='https://image-static.collegedunia.com/public/questions/cat/2023/1795592712_cat-2023-nov-26-slot-2-question-paper-with-solutions.pdf';
+const shelf=$('shelf');
+function action(label,code){return '<button type="button" onclick="'+code+'">'+label+'</button>'}
+async function libraryView(){
+ shelf.classList.remove('hidden');$('view-mock-brief').classList.add('hidden');
+ ++serial;
+ const opts=(arr,v)=>arr.map(x=>'<option '+(v==x?'selected':'')+'>'+x+'</option>').join('');
+ shelf.innerHTML='<small>CAT / PREVIOUS PAPERS · BUILT-IN EDITION</small><h2>Choose your mock</h2><p>11 papers included · Choose a paper to load it here. The clock starts only when you begin. Sources: Prepp, Apti4All and Collegedunia. Answers are unofficial.</p><select aria-label="Year" onchange="filterYear=this.value;libraryView()"><option value="">All years</option>'+opts([...new Set(catalog.filter(p=>bundled[p.key]).map(p=>p.y))],filterYear)+'</select><select aria-label="Progress" onchange="filterMode=this.value;libraryView()"><option value="">All papers</option>'+opts(['Not taken','Completed'],filterMode)+'</select>'+action('Original practice mock','practiceMode()')+'<div id="paperRows"></div><p>Attendance and difficulty are annual benchmarks. Ranks are estimates. For 2017–22 the estimate uses the 2023 curve rescaled to the paper maximum, so confidence is low.</p>';
+ for(const [i,p] of catalog.entries()){if(!bundled[p.key])continue;
+ const hist=state.history.map((a,j)=>a.paperKey===p.key?j:-1).filter(j=>j>=0),status=hist.length?'Completed':'Not taken';
+ if(filterYear&&filterYear!=p.y||filterMode&&filterMode!==status)continue;
+ $('paperRows').insertAdjacentHTML('beforeend','<article><div><b>'+p.year+'</b> · '+status+'<br>'+p.iim+' · '+p.diff+' · '+p.appeared.toLocaleString('en-IN')+' appeared that year · '+p.fullMarks/3+' questions</div><div>'+hist.map((j,k)=>action('Analysis '+(k+1),'renderAttemptScorecard(state.history['+j+'],false)')).join('')+action(hist.length?'Retake':'Start mock','launch('+i+')')+'</div></article>');
+ }
+ if(!$('paperRows').children.length)$('paperRows').textContent='No papers match these filters.';
+}
+function practiceMode(){++serial;activePaper=null;SECTIONS=practiceSections;shelf.classList.add('hidden');$('view-mock-brief').classList.remove('hidden');updateBriefCard()}
+
+
+let serial=0,currentPacket;
+const bundled=Object.fromEntries(["2020-1","2022-2","2022-3","2023-2","2023-3","2024-1","2024-2","2024-3","2025-1","2025-2","2025-3"].map(k=>[k,true]));
+const pendingPapers=new Map();
+async function loadLocalPaper(key){
+ if(!Object.hasOwn(bundled,key))throw Error('Paper unavailable.');
+ if(window.paperData[key])return window.paperData[key];
+ if(!pendingPapers.has(key)){
+ const task=new Promise((resolve,reject)=>{
+ const script=document.createElement('script');
+ script.src='./'+key+'.js';
+ const done=()=>{script.remove();pendingPapers.delete(key);
+ const data=window.paperData[key];
+ if(data?.records?.length===PAPERS[key].fullMarks/3)resolve(data);
+ else reject(Error('Could not load this paper from MatchaAndMocks. Check your connection and retry.'))};
+ script.onload=script.onerror=done;
+ document.head.appendChild(script)
+ });
+ pendingPapers.set(key,task)
+ }
+ return pendingPapers.get(key)
+}
+async function getPacket(key){
+ const info=directPapers[key],p=PAPERS[key],bank=await loadLocalPaper(key);
+ if(!bank)throw Error('Paper unavailable.');
+ const sections=parsePaper(p,bank.answers.join(' '));
+ for(const sec of sections)for(const q of sec.questions){
+ q.topic=bank.tags[q.num-1];
+ q.explanation='Review '+sec.id+' question '+(sec.questions.indexOf(q)+1)+' in the attempt report. Suggested topic — '+q.topic+'.';
+ if(q.type==='MCQ'&&(p.y===2025||info.format==='marked'))q.options=['Option 1','Option 2','Option 3','Option 4'];
+ }
+ return {key,sections,bank}
+}
+async function displayItem(packet,num,host){
+ const {bank,key}=packet,entry=bank.records[num-1];
+ host.replaceChildren();
+ if(key==='2022-2'&&num>=40&&num<=44){
+ const t=document.createElement('p');t.textContent='Shared data (restated from Apti4All) — Each seller visits one complex per day. A complaint ends that day’s visits. Each household buys zero or more TRICCEK units. Daily success rate = units sold ÷ households met. Over two days, each of Tohri, Hokli and Lahur sold 100 units and visited the same total number of households as the others. Lahur’s visits and sales were identical on both days. On day two Hokli had a complaint on his first visit and sold nothing. Tohri visited 30 more homes on day two than day one. His rates were 200% and 75% of Lahur’s on days one and two respectively.';host.append(t)}
+ const imgs=[];
+ function add(el,data){let im=new Image();im.style='display:block;width:100%;height:auto;max-width:1250px;margin:0 auto';im.alt=key+' Q'+num;im.src='data:image/webp;base64,'+data;el.append(im);imgs.push(im.decode())}
+ if(entry.ctx){let d=document.createElement('details');d.open=true;d.innerHTML='<summary>Passage or shared data</summary>';host.append(d);add(d,bank.imgs[entry.ctx])}
+ add(host,entry.img);await Promise.all(imgs)
+}
+function showItem(q){
+ const host=$('questionMedia');host.hidden=!activePaper;
+ if(!activePaper)return;
+ if(host.dataset.last===q.id&&host.children.length)return;
+ host.dataset.last=q.id;host.scrollTop=0;
+ displayItem(activePaper,q.num,host).catch(()=>{host.textContent='Could not render question. Use Previous or Next and return.'})
+}
+async function launch(i){
+ const p=catalog[i],token=++serial;
+ shelf.innerHTML=action('← All papers','libraryView()')+'<h2>'+p.year+'</h2><p id="progress">Preparing the question set and checking answers. The timer has not started.</p>';
+ try{
+ const packet=await getPacket(p.key);await displayItem(packet,1,document.createElement("div"));
+ if(token!==serial||state.view!=='mock')return;
+ currentPacket=packet;
+ shelf.innerHTML=action('← All papers','libraryView()')+'<h2>'+p.year+'</h2><p>'+p.fullMarks/3+' questions · '+(p.y<2020?60:40)+' minutes per section · VARC → DILR → QA</p><p>+3 correct · −1 incorrect MCQ · 0 skipped or incorrect TITA. Three tab switches end the mock. Use A/B/C/D for options 1/2/3/4. Keys and rank estimates are unofficial.</p>'+action('Begin fullscreen mock','beginPaper()');
+ }catch(e){
+ if(token!==serial||!$('progress'))return;
+ $('progress').textContent='This paper could not start. '+e.message;
+ shelf.insertAdjacentHTML('beforeend',action('Retry','launch('+i+')'));
+ }
+}
+function beginPaper(){
+ if(!currentPacket||state.inExam)return;
+ activePaper=currentPacket;SECTIONS=activePaper.sections;state.paperKey=activePaper.key;
+ $('questionMedia').replaceChildren();shelf.classList.add('hidden');$('btn-start-mock').click()
+}
+async function revisit(key,num,el){
+ el.textContent='Loading question…';
+ try{const packet=currentPacket?.key===key?currentPacket:await getPacket(key);await displayItem(packet,num,el)}
+ catch(e){el.textContent=e.message}
+}
+
+function isCorrect(q,r){return r!==undefined&&String(r).trim()!==''&&(q.type==='TITA'&&q.num?Number(r)===Number(q.answer):String(r).trim()===String(q.answer).trim())}
+
+async function paperReview(a){
+ const box=$('paperReview');box.replaceChildren();box.hidden=!a.review;
+ if(!a.review)return;
+ box.innerHTML='<b>Estimated AIR · '+a.paper+'</b><p>Uses '+(PAPERS[a.paperKey].y<2023?'a lower-confidence 2023 proxy scaled to this maximum':'the original yearly benchmark')+' and annual attendance. No official slot normalization. IIM projections are illustrative.</p><h3>Review mistakes</h3>';
+ if(directPapers[a.paperKey]?.source){const link=document.createElement('a');link.textContent='Check source answer key ↗';link.href=directPapers[a.paperKey].source;link.target='_blank';link.rel='noopener';box.append(link)}
+ const topics=new Set();
+ for(const q of a.review.filter(q=>q.resp!==undefined&&q.resp!==''&&!isCorrect(q,q.resp))){
+ const card=document.createElement('details'),title=document.createElement('summary'),answer=document.createElement('p');
+ title.textContent=q.prompt+' · '+q.topic;
+ answer.textContent='You chose '+(q.type==='MCQ'?q.options[q.resp]:q.resp)+' · Correct '+(q.type==='MCQ'?q.options[q.answer]:q.answer)+' — '+q.explanation;
+ const media=document.createElement('div');card.append(title,answer,media);card.ontoggle=()=>{if(card.open&&!media.childNodes.length)revisit(a.paperKey,q.num,media)};box.append(card);topics.add(q.secId+' '+q.topic)
+ }
+ if(!topics.size)box.append('No incorrect responses.');
+ box.insertAdjacentHTML('beforeend','<h3>Practice for this attempt</h3>');
+ for(const topic of topics){const link=document.createElement('a');link.href=lesson(topic);link.target='_blank';link.rel='noopener';link.textContent=topic+' ↗';box.append(link)}
+ if(!topics.size)box.append('No topics to revisit from incorrect answers.');
+}
+function lesson(topic){
+const routes={'Geometry':'cat-geometry-pyq','Algebra':'cat-algebra-pyqs','Number systems':'cat-number-systems-questions','Speed and distance':'cat-time-speed-distance-pyqs','Time and work':'cat-time-work-cat-questions','Counting':'top-cat-p-and-c-probability-questions-pdf','Arrangements':'cat-logical-reasoning-questions-pdf'};
+const name=topic.substring(topic.indexOf(' ')+1);
+if(name==='Reading comprehension')return 'https://aeon.co/essays';
+return 'https://cracku.in/'+(routes[name]||(topic.startsWith('QA')?'cat-arithmetic-pyq':topic.startsWith('VARC')?'cat-verbal-rush':'cat-data-interpretation-questions'))
+}
+
+
+</script>
 </body>
 </html>
